@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RemoteControl Agente</string>
+    <string name="accessibility_label">RemoteControl Agente</string>
+    <string name="accessibility_description">Permite que o painel RemoteControl envie toques, gestos e texto para este aparelho durante uma sessão autorizada. Ative apenas se você confia no painel que administra esta conta.</string>
+</resources>

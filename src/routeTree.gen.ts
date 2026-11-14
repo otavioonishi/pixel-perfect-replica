@@ -12,12 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as GetAppRouteImport } from './routes/get-app'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as UpdatePasswordRouteImport } from './routes/update-password'
 import { Route as AppActivityRouteImport } from './routes/_app/activity'
 import { Route as AppConnectRouteImport } from './routes/_app/connect'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppDownloadRouteImport } from './routes/_app/download'
 import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
 import { Route as AppRequestsRouteImport } from './routes/_app/requests'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppDevicesIdRouteImport } from './routes/_app/devices.$id'
 import { Route as AppSessionIdRouteImport } from './routes/_app/session.$id'
 
@@ -33,6 +38,21 @@ const AppRoute = AppRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GetAppRoute = GetAppRouteImport.update({
+  id: '/get-app',
+  path: '/get-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpdatePasswordRoute = UpdatePasswordRouteImport.update({
+  id: '/update-password',
+  path: '/update-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppActivityRoute = AppActivityRouteImport.update({
@@ -55,6 +75,11 @@ const AppDevicesRoute = AppDevicesRouteImport.update({
   path: '/devices',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDownloadRoute = AppDownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
@@ -63,6 +88,11 @@ const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
 const AppRequestsRoute = AppRequestsRouteImport.update({
   id: '/requests',
   path: '/requests',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDevicesIdRoute = AppDevicesIdRouteImport.update({
@@ -79,24 +109,34 @@ const AppSessionIdRoute = AppSessionIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/get-app': typeof GetAppRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
   '/activity': typeof AppActivityRoute
   '/connect': typeof AppConnectRoute
   '/dashboard': typeof AppDashboardRoute
   '/devices': typeof AppDevicesRouteWithChildren
+  '/download': typeof AppDownloadRoute
   '/integrations': typeof AppIntegrationsRoute
   '/requests': typeof AppRequestsRoute
+  '/settings': typeof AppSettingsRoute
   '/devices/$id': typeof AppDevicesIdRoute
   '/session/$id': typeof AppSessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/get-app': typeof GetAppRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
   '/activity': typeof AppActivityRoute
   '/connect': typeof AppConnectRoute
   '/dashboard': typeof AppDashboardRoute
   '/devices': typeof AppDevicesRouteWithChildren
+  '/download': typeof AppDownloadRoute
   '/integrations': typeof AppIntegrationsRoute
   '/requests': typeof AppRequestsRoute
+  '/settings': typeof AppSettingsRoute
   '/devices/$id': typeof AppDevicesIdRoute
   '/session/$id': typeof AppSessionIdRoute
 }
@@ -105,12 +145,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/get-app': typeof GetAppRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/update-password': typeof UpdatePasswordRoute
   '/_app/activity': typeof AppActivityRoute
   '/_app/connect': typeof AppConnectRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/devices': typeof AppDevicesRouteWithChildren
+  '/_app/download': typeof AppDownloadRoute
   '/_app/integrations': typeof AppIntegrationsRoute
   '/_app/requests': typeof AppRequestsRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/_app/devices/$id': typeof AppDevicesIdRoute
   '/_app/session/$id': typeof AppSessionIdRoute
 }
@@ -119,24 +164,34 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/get-app'
+    | '/reset-password'
+    | '/update-password'
     | '/activity'
     | '/connect'
     | '/dashboard'
     | '/devices'
+    | '/download'
     | '/integrations'
     | '/requests'
+    | '/settings'
     | '/devices/$id'
     | '/session/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/get-app'
+    | '/reset-password'
+    | '/update-password'
     | '/activity'
     | '/connect'
     | '/dashboard'
     | '/devices'
+    | '/download'
     | '/integrations'
     | '/requests'
+    | '/settings'
     | '/devices/$id'
     | '/session/$id'
   id:
@@ -144,12 +199,17 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/get-app'
+    | '/reset-password'
+    | '/update-password'
     | '/_app/activity'
     | '/_app/connect'
     | '/_app/dashboard'
     | '/_app/devices'
+    | '/_app/download'
     | '/_app/integrations'
     | '/_app/requests'
+    | '/_app/settings'
     | '/_app/devices/$id'
     | '/_app/session/$id'
   fileRoutesById: FileRoutesById
@@ -158,6 +218,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
+  GetAppRoute: typeof GetAppRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  UpdatePasswordRoute: typeof UpdatePasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -181,6 +244,27 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/get-app': {
+      id: '/get-app'
+      path: '/get-app'
+      fullPath: '/get-app'
+      preLoaderRoute: typeof GetAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/update-password': {
+      id: '/update-password'
+      path: '/update-password'
+      fullPath: '/update-password'
+      preLoaderRoute: typeof UpdatePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/activity': {
@@ -211,6 +295,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/download': {
+      id: '/_app/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof AppDownloadRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/integrations': {
       id: '/_app/integrations'
       path: '/integrations'
@@ -223,6 +314,13 @@ declare module '@tanstack/react-router' {
       path: '/requests'
       fullPath: '/requests'
       preLoaderRoute: typeof AppRequestsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/devices/$id': {
@@ -259,8 +357,10 @@ interface AppRouteChildren {
   AppConnectRoute: typeof AppConnectRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppDevicesRoute: typeof AppDevicesRouteWithChildren
+  AppDownloadRoute: typeof AppDownloadRoute
   AppIntegrationsRoute: typeof AppIntegrationsRoute
   AppRequestsRoute: typeof AppRequestsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppSessionIdRoute: typeof AppSessionIdRoute
 }
 
@@ -269,8 +369,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppConnectRoute: AppConnectRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppDevicesRoute: AppDevicesRouteWithChildren,
+  AppDownloadRoute: AppDownloadRoute,
   AppIntegrationsRoute: AppIntegrationsRoute,
   AppRequestsRoute: AppRequestsRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppSessionIdRoute: AppSessionIdRoute,
 }
 
@@ -280,6 +382,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
+  GetAppRoute: GetAppRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  UpdatePasswordRoute: UpdatePasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,13 @@
 import type { ReactNode } from "react";
-export function PageHeader({ title, sub, children }: { title: string; sub?: string; children?: ReactNode }) {
+export function PageHeader({
+  title,
+  sub,
+  children,
+}: {
+  title: string;
+  sub?: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="fade-up mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -11,5 +19,7 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
   );
 }
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border bg-card/70 backdrop-blur ${className}`}>{children}</div>;
+  return (
+    <div className={`rounded-xl border bg-card/70 backdrop-blur ${className}`}>{children}</div>
+  );
 }

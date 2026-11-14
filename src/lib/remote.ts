@@ -17,7 +17,12 @@ export function fmtDate(d: string | null) {
   return new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
 
-export const OS_LABEL: Record<string, string> = { android: "Android", windows: "Windows", web: "Web", other: "Outro" };
+export const OS_LABEL: Record<string, string> = {
+  android: "Android",
+  windows: "Windows",
+  web: "Web",
+  other: "Outro",
+};
 
 /** Invalidates react-query caches whenever remote tables change (RLS filters rows per user). */
 export function useRealtimeInvalidate(tables: string[], keys: string[][]) {
