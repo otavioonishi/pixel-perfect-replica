@@ -26,7 +26,7 @@ export function AddDeviceDialog({ variant = "outline" }: { variant?: "outline" |
     const { data, error } = await supabase.from("devices")
       .insert({ owner_id: user.id, name: name.trim(), os, model: model.trim() || null }).select().single();
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Dispositivo cadastrado. ID: ${data.device_code}`);
     qc.invalidateQueries({ queryKey: ["devices"] });
     setOpen(false); setName(""); setModel("");

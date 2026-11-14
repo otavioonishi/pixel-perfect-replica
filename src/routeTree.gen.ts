@@ -12,8 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AppActivityRouteImport } from './routes/_app/activity'
+import { Route as AppConnectRouteImport } from './routes/_app/connect'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppDevicesRouteImport } from './routes/_app/devices'
+import { Route as AppIntegrationsRouteImport } from './routes/_app/integrations'
+import { Route as AppRequestsRouteImport } from './routes/_app/requests'
+import { Route as AppDevicesIdRouteImport } from './routes/_app/devices.$id'
+import { Route as AppSessionIdRouteImport } from './routes/_app/session.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,6 +35,16 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppActivityRoute = AppActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConnectRoute = AppConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -39,33 +55,103 @@ const AppDevicesRoute = AppDevicesRouteImport.update({
   path: '/devices',
   getParentRoute: () => AppRoute,
 } as any)
+const AppIntegrationsRoute = AppIntegrationsRouteImport.update({
+  id: '/integrations',
+  path: '/integrations',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRequestsRoute = AppRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDevicesIdRoute = AppDevicesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppDevicesRoute,
+} as any)
+const AppSessionIdRoute = AppSessionIdRouteImport.update({
+  id: '/session/$id',
+  path: '/session/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/activity': typeof AppActivityRoute
+  '/connect': typeof AppConnectRoute
   '/dashboard': typeof AppDashboardRoute
-  '/devices': typeof AppDevicesRoute
+  '/devices': typeof AppDevicesRouteWithChildren
+  '/integrations': typeof AppIntegrationsRoute
+  '/requests': typeof AppRequestsRoute
+  '/devices/$id': typeof AppDevicesIdRoute
+  '/session/$id': typeof AppSessionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/activity': typeof AppActivityRoute
+  '/connect': typeof AppConnectRoute
   '/dashboard': typeof AppDashboardRoute
-  '/devices': typeof AppDevicesRoute
+  '/devices': typeof AppDevicesRouteWithChildren
+  '/integrations': typeof AppIntegrationsRoute
+  '/requests': typeof AppRequestsRoute
+  '/devices/$id': typeof AppDevicesIdRoute
+  '/session/$id': typeof AppSessionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_app/activity': typeof AppActivityRoute
+  '/_app/connect': typeof AppConnectRoute
   '/_app/dashboard': typeof AppDashboardRoute
-  '/_app/devices': typeof AppDevicesRoute
+  '/_app/devices': typeof AppDevicesRouteWithChildren
+  '/_app/integrations': typeof AppIntegrationsRoute
+  '/_app/requests': typeof AppRequestsRoute
+  '/_app/devices/$id': typeof AppDevicesIdRoute
+  '/_app/session/$id': typeof AppSessionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/devices'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/activity'
+    | '/connect'
+    | '/dashboard'
+    | '/devices'
+    | '/integrations'
+    | '/requests'
+    | '/devices/$id'
+    | '/session/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/devices'
-  id: '__root__' | '/' | '/_app' | '/auth' | '/_app/dashboard' | '/_app/devices'
+  to:
+    | '/'
+    | '/auth'
+    | '/activity'
+    | '/connect'
+    | '/dashboard'
+    | '/devices'
+    | '/integrations'
+    | '/requests'
+    | '/devices/$id'
+    | '/session/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/auth'
+    | '/_app/activity'
+    | '/_app/connect'
+    | '/_app/dashboard'
+    | '/_app/devices'
+    | '/_app/integrations'
+    | '/_app/requests'
+    | '/_app/devices/$id'
+    | '/_app/session/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -97,6 +183,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/activity': {
+      id: '/_app/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/connect': {
+      id: '/_app/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof AppConnectRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dashboard': {
       id: '/_app/dashboard'
       path: '/dashboard'
@@ -111,17 +211,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDevicesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/integrations': {
+      id: '/_app/integrations'
+      path: '/integrations'
+      fullPath: '/integrations'
+      preLoaderRoute: typeof AppIntegrationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/requests': {
+      id: '/_app/requests'
+      path: '/requests'
+      fullPath: '/requests'
+      preLoaderRoute: typeof AppRequestsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/devices/$id': {
+      id: '/_app/devices/$id'
+      path: '/$id'
+      fullPath: '/devices/$id'
+      preLoaderRoute: typeof AppDevicesIdRouteImport
+      parentRoute: typeof AppDevicesRoute
+    }
+    '/_app/session/$id': {
+      id: '/_app/session/$id'
+      path: '/session/$id'
+      fullPath: '/session/$id'
+      preLoaderRoute: typeof AppSessionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppDevicesRouteChildren {
+  AppDevicesIdRoute: typeof AppDevicesIdRoute
+}
+
+const AppDevicesRouteChildren: AppDevicesRouteChildren = {
+  AppDevicesIdRoute: AppDevicesIdRoute,
+}
+
+const AppDevicesRouteWithChildren = AppDevicesRoute._addFileChildren(
+  AppDevicesRouteChildren,
+)
+
 interface AppRouteChildren {
+  AppActivityRoute: typeof AppActivityRoute
+  AppConnectRoute: typeof AppConnectRoute
   AppDashboardRoute: typeof AppDashboardRoute
-  AppDevicesRoute: typeof AppDevicesRoute
+  AppDevicesRoute: typeof AppDevicesRouteWithChildren
+  AppIntegrationsRoute: typeof AppIntegrationsRoute
+  AppRequestsRoute: typeof AppRequestsRoute
+  AppSessionIdRoute: typeof AppSessionIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppActivityRoute: AppActivityRoute,
+  AppConnectRoute: AppConnectRoute,
   AppDashboardRoute: AppDashboardRoute,
-  AppDevicesRoute: AppDevicesRoute,
+  AppDevicesRoute: AppDevicesRouteWithChildren,
+  AppIntegrationsRoute: AppIntegrationsRoute,
+  AppRequestsRoute: AppRequestsRoute,
+  AppSessionIdRoute: AppSessionIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
