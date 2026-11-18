@@ -42,6 +42,13 @@ mostra "APK ainda não publicado" em vez de um link quebrado.
    ```
    (No Windows/PowerShell, ajuste as quebras de linha e caminhos conforme necessário.)
 
+   **ABIs:** por padrão o build de release inclui só `arm64-v8a`, o que deixa o APK em ~15 MB
+   (o WebRTC traz uma `.so` por ABI e as quatro juntas passam de 40 MB). Isso cobre praticamente
+   todos os aparelhos Android de 2017 em diante. Para gerar o APK universal (emulador x86 ou
+   aparelho antigo 32 bits), use `-PreleaseAbi=universal` — mas atenção: acima de 25 MiB o arquivo
+   não passa no limite de assets do Cloudflare, então publique como GitHub Release e aponte
+   `VITE_APK_URL` para ele.
+
 3. **Publicar o artefato e o hash**:
    ```sh
    cp app/build/outputs/apk/release/app-release.apk ../public/downloads/remotecontrol-agent.apk
@@ -65,6 +72,8 @@ O workflow `.github/workflows/android.yml`:
 - Se os segredos de assinatura estiverem definidos (`RELEASE_KEYSTORE_BASE64`,
   `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`), gera um **release
   assinado**; caso contrário, gera um APK de debug e emite aviso (especialmente ao publicar).
+- O release sai só com `arm64-v8a` (~15 MB). Use `-PreleaseAbi=universal` num build local se
+  precisar das outras ABIs.
 - Publica `remotecontrol-agent.apk` e `remotecontrol-agent.sha256` como artifact.
 
 O job `publish` só roda em `workflow_dispatch` com a opção **publish** marcada: baixa o
