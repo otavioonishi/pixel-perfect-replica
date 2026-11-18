@@ -54,6 +54,10 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("agent_running", false)
         set(value) = sp.edit().putBoolean("agent_running", value).apply()
 
+    var fcmToken: String?
+        get() = sp.getString("fcm_token", null)
+        set(value) = sp.edit().putString("fcm_token", value).apply()
+
     fun clearAuth() {
         sp.edit()
             .remove("access_token")
@@ -66,6 +70,7 @@ class Prefs(context: Context) {
             .remove("active_session_id")
             .remove("active_session_token")
             .remove("agent_running")
+            .remove("fcm_token")
             .apply()
     }
 

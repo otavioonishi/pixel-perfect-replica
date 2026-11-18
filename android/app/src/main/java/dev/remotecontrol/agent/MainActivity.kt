@@ -63,7 +63,10 @@ class MainActivity : Activity() {
 
         requestNotificationPermission()
         render()
-        if (!prefs.accessToken.isNullOrEmpty()) loadDevices()
+        if (!prefs.accessToken.isNullOrEmpty()) {
+            loadDevices()
+            PushRegistrar.register(this)
+        }
     }
 
     override fun onResume() {
@@ -135,6 +138,7 @@ class MainActivity : Activity() {
         content.addView(
             button("Sair desta conta") {
                 if (AgentService.running) AgentService.stop(this)
+                PushRegistrar.unregister(this)
                 prefs.clearAuth()
                 devices = emptyList()
                 render()
@@ -267,6 +271,7 @@ class MainActivity : Activity() {
                     signingIn = false
                     render()
                     loadDevices()
+                    PushRegistrar.register(this@MainActivity)
                 }
             } catch (error: Exception) {
                 handler.post {
@@ -333,12 +338,14 @@ class MainActivity : Activity() {
         prefs.deviceCode = device.code
         prefs.deviceName = device.name
         toast("Vinculado a ${device.name}")
+        PushRegistrar.register(this)
         render()
         if (wasRunning) handler.postDelayed({ AgentService.start(this) }, 900)
     }
 
     private fun unlink() {
         if (AgentService.running) AgentService.stop(this)
+        PushRegistrar.unregister(this)
         prefs.deviceId = null
         prefs.deviceCode = null
         prefs.deviceName = null

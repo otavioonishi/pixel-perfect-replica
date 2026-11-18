@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -6,6 +7,7 @@ import { PlugZap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { requestsQuery } from "@/lib/queries";
+import { sendSessionPush } from "@/lib/push-notifications";
 import { fmtDate, useRealtimeInvalidate } from "@/lib/remote";
 import { PageHeader, Panel } from "@/components/page";
 import { StatusPill } from "@/components/status";
@@ -27,6 +29,7 @@ export const Route = createFileRoute("/_app/connect")({
 
 function Connect() {
   const { user } = useAuth();
+  const notifyPush = useServerFn(sendSessionPush);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const { data = [], isPending } = useQuery(requestsQuery);
@@ -41,7 +44,7 @@ function Connect() {
       return;
     }
     setBusy(true);
-    const { error } = await supabase.rpc("request_connection", { p_device_code: digits });
+    const { data, error } = await supabase.rpc("request_connection", { p_device_code: digits });
     setBusy(false);
     if (error) {
       toast.error(error.message);
@@ -49,6 +52,18 @@ function Connect() {
     }
     toast.success("Solicitação enviada. Aguardando o proprietário.");
     setCode("");
+    if (data?.device_id) {
+      void notifyPush({
+        data: {
+          kind: "request",
+          deviceId: data.device_id,
+          deviceName: data.device_name,
+          requesterEmail: data.requester_email,
+        },
+      }).catch(() => {
+        // Push is optional; the owner still sees the request in the panel.
+      });
+    }
   }
 
   async function cancel(requestId: string) {

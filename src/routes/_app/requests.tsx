@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { BellRing } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { requestsQuery } from "@/lib/queries";
+import { sendSessionPush } from "@/lib/push-notifications";
 import { fmtDate, useRealtimeInvalidate } from "@/lib/remote";
 import { PageHeader, Panel } from "@/components/page";
 import { StatusPill } from "@/components/status";
@@ -31,18 +33,35 @@ export const Route = createFileRoute("/_app/requests")({
 
 function Requests() {
   const { user } = useAuth();
+  const notifyPush = useServerFn(sendSessionPush);
   const { data = [], isPending } = useQuery(requestsQuery);
   useRealtimeInvalidate(["session_requests"], [["requests"], ["pending-count"]]);
   const incoming = data.filter((request) => request.owner_id === user?.id);
   const pending = incoming.filter((request) => request.status === "pending");
 
   async function respond(requestId: string, accept: boolean) {
-    const { error } = await supabase.rpc("respond_request", {
+    const { data, error } = await supabase.rpc("respond_request", {
       p_request_id: requestId,
       p_accept: accept,
     });
-    if (error) toast.error(error.message);
-    else toast.success(accept ? "Sessão autorizada" : "Solicitação rejeitada");
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(accept ? "Sessão autorizada" : "Solicitação rejeitada");
+    if (accept && data?.device_id) {
+      void notifyPush({
+        data: {
+          kind: "session",
+          deviceId: data.device_id,
+          deviceName: data.device_name,
+          requesterEmail: data.requester_email,
+          sessionId: data.session_id,
+        },
+      }).catch(() => {
+        // The agent also discovers the session via Realtime/REST polling.
+      });
+    }
   }
 
   return (

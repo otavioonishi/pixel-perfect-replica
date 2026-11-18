@@ -15,6 +15,13 @@ val turnUsername = (findProperty("turnUsername") as String? ?: System.getenv("TU
 val turnCredential =
     (findProperty("turnCredential") as String? ?: System.getenv("TURN_CREDENTIAL") ?: "").trim()
 
+// FCM is optional: without these values Firebase is never initialized, the app
+// keeps working with the Realtime/polling discovery it always used.
+val fcmProjectId = (findProperty("fcmProjectId") as String? ?: System.getenv("FCM_PROJECT_ID") ?: "").trim()
+val fcmApiKey = (findProperty("fcmApiKey") as String? ?: System.getenv("FCM_API_KEY") ?: "").trim()
+val fcmAppId = (findProperty("fcmAppId") as String? ?: System.getenv("FCM_APP_ID") ?: "").trim()
+val fcmSenderId = (findProperty("fcmSenderId") as String? ?: System.getenv("FCM_SENDER_ID") ?: "").trim()
+
 fun quoted(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
@@ -55,6 +62,10 @@ android {
         buildConfigField("String", "TURN_URL", quoted(turnUrl))
         buildConfigField("String", "TURN_USERNAME", quoted(turnUsername))
         buildConfigField("String", "TURN_CREDENTIAL", quoted(turnCredential))
+        buildConfigField("String", "FCM_PROJECT_ID", quoted(fcmProjectId))
+        buildConfigField("String", "FCM_API_KEY", quoted(fcmApiKey))
+        buildConfigField("String", "FCM_APP_ID", quoted(fcmAppId))
+        buildConfigField("String", "FCM_SENDER_ID", quoted(fcmSenderId))
     }
 
     signingConfigs {
@@ -113,4 +124,7 @@ dependencies {
     implementation("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("io.github.webrtc-sdk:android:125.6422.07")
+    // Initialized manually in AgentApp only when FCM_* build values are set.
+    // No google-services.json/plugin needed (and no secrets in the repository).
+    implementation("com.google.firebase:firebase-messaging:24.0.0")
 }

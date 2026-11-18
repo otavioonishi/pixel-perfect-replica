@@ -123,6 +123,41 @@ class SupabaseApi(private val prefs: Prefs) {
         call("POST", "/rest/v1/rpc/end_session", JSONObject().put("p_session_id", sessionId))
     }
 
+    /**
+     * Stores one FCM token per linked device in the user's own metadata. The
+     * whole object is read first because PUT /auth/v1/user replaces metadata.
+     */
+    fun savePushToken(token: String) {
+        val deviceId = prefs.deviceId ?: return
+        val metadata = userMetadata()
+        val tokens = metadata.optJSONObject(PUSH_METADATA_KEY) ?: JSONObject()
+        tokens.put(deviceId, token)
+        metadata.put(PUSH_METADATA_KEY, tokens)
+        call("PUT", "/auth/v1/user", JSONObject().put("data", metadata))
+    }
+
+    fun removePushToken(deviceId: String, accessToken: String? = null) {
+        val metadata = userMetadata(accessToken)
+        val tokens = metadata.optJSONObject(PUSH_METADATA_KEY) ?: return
+        tokens.remove(deviceId)
+        if (tokens.length() == 0) {
+            metadata.remove(PUSH_METADATA_KEY)
+        } else {
+            metadata.put(PUSH_METADATA_KEY, tokens)
+        }
+        call(
+            "PUT",
+            "/auth/v1/user",
+            JSONObject().put("data", metadata),
+            tokenOverride = accessToken,
+        )
+    }
+
+    private fun userMetadata(token: String? = null): JSONObject {
+        val user = JSONObject(call("GET", "/auth/v1/user", tokenOverride = token))
+        return user.optJSONObject("user_metadata") ?: JSONObject()
+    }
+
     fun parseDevice(item: JSONObject): Device = Device(
         id = item.optString("id"),
         name = item.optString("name", "Android"),
@@ -169,6 +204,7 @@ class SupabaseApi(private val prefs: Prefs) {
         body: JSONObject? = null,
         auth: Boolean = true,
         retry: Boolean = true,
+        tokenOverride: String? = null,
     ): String {
         val builder = Request.Builder()
             .url(baseUrl + path)
@@ -176,7 +212,7 @@ class SupabaseApi(private val prefs: Prefs) {
             .header("Accept", "application/json")
 
         if (auth) {
-            prefs.accessToken?.takeIf { it.isNotEmpty() }?.let {
+            (tokenOverride ?: prefs.accessToken)?.takeIf { it.isNotEmpty() }?.let {
                 builder.header("Authorization", "Bearer $it")
             }
         }
@@ -191,7 +227,7 @@ class SupabaseApi(private val prefs: Prefs) {
 
         client.newCall(builder.build()).execute().use { response ->
             val text = response.body?.string() ?: ""
-            if (response.code == 401 && auth && retry) {
+            if (response.code == 401 && auth && retry && tokenOverride == null) {
                 refresh()
                 return call(method, path, body, auth, retry = false)
             }
@@ -216,5 +252,6 @@ class SupabaseApi(private val prefs: Prefs) {
     companion object {
         private const val TAG = "SupabaseApi"
         private const val FIVE_MINUTES_MS = 5 * 60 * 1000L
+        const val PUSH_METADATA_KEY = "fcm_tokens"
     }
 }

@@ -45,7 +45,8 @@ const ITEMS: Array<{ title: string; detail: string; status: Status }> = [
   },
   {
     title: "Acordar o agente com o app fechado (FCM)",
-    detail: "Hoje o serviço precisa estar rodando; notificações push ficam para a próxima fase.",
+    detail:
+      "Push FCM implementado; é preciso configurar o Firebase e recompilar o agente para ativá-lo.",
     status: "Parcial",
   },
   {

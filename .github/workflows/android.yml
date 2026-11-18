@@ -83,6 +83,10 @@ jobs:
           TURN_URL: ${{ secrets.TURN_URL || vars.TURN_URL }}
           TURN_USERNAME: ${{ secrets.TURN_USERNAME || vars.TURN_USERNAME }}
           TURN_CREDENTIAL: ${{ secrets.TURN_CREDENTIAL || vars.TURN_CREDENTIAL }}
+          FCM_PROJECT_ID: ${{ secrets.FCM_PROJECT_ID || vars.FCM_PROJECT_ID }}
+          FCM_API_KEY: ${{ secrets.FCM_API_KEY || vars.FCM_API_KEY }}
+          FCM_APP_ID: ${{ secrets.FCM_APP_ID || vars.FCM_APP_ID }}
+          FCM_SENDER_ID: ${{ secrets.FCM_SENDER_ID || vars.FCM_SENDER_ID }}
           RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}

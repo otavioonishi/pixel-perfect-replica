@@ -31,8 +31,10 @@ RLS e Realtime).
 - No Android, o controle remoto exige que o usuário ative o serviço de
   acessibilidade e autorize a captura de tela — o sistema não permite conceder
   isso automaticamente.
-- O agente precisa estar em execução (serviço em primeiro plano) para receber
-  sessões; não há push (FCM) nesta versão.
+- Sem FCM configurado, o agente precisa estar em execução (serviço em primeiro
+  plano) para receber sessões. Com as credenciais Firebase configuradas (veja
+  [Notificações push](#notificações-push-fcm)), um push acorda o app e abre a
+  notificação de autorização; o force-stop pelo usuário ainda bloqueia o push.
 - Redes muito restritivas (NAT simétrico/corporativo) podem exigir um servidor
   TURN — configure `VITE_TURN_*` (veja abaixo).
 - Sem TURN, a conexão pode falhar entre redes diferentes. A interface avisa e
@@ -196,6 +198,39 @@ a chave de debug e instala em qualquer aparelho.
 4. Toque em **Iniciar agente**: ele vira serviço em primeiro plano e aparece
    online no painel.
 5. Quando alguém abrir uma sessão, autorize a captura de tela na notificação.
+
+## Notificações push (FCM)
+
+O suporte a FCM é **opcional** e foi implementado de ponta a ponta, mas precisa
+de um projeto Firebase seu. Sem as credenciais, o agente continua funcionando
+exatamente como antes (Realtime + polling) e o envio de push é ignorado.
+
+1. Crie/selecione um projeto no [Firebase Console](https://console.firebase.google.com/),
+   ative o Cloud Messaging e cadastre um app Android com o pacote
+   `dev.remotecontrol.agent` (o mesmo `applicationId` do build).
+2. No app Android, o plugin `google-services` **não é usado**: os valores são
+   injetados no build e o Firebase é inicializado em `AgentApp.kt`. Passe
+   `FCM_PROJECT_ID`, `FCM_API_KEY`, `FCM_APP_ID` e `FCM_SENDER_ID` (o *project
+   number* do app Firebase) como variáveis de ambiente ou `-P` no Gradle. O
+   workflow `Android APK` já repassa esses valores de secrets/variables.
+3. No painel (servidor), defina a credencial de envio como segredo do ambiente:
+   `FCM_SERVICE_ACCOUNT_JSON` (JSON completo da service account) ou
+   `FCM_PROJECT_ID` + `FCM_CLIENT_EMAIL` + `FCM_PRIVATE_KEY`. Nunca use `VITE_*`
+   nem comite esses valores — o envio acontece no server function
+   `src/lib/push-notifications.ts`, que chama a API HTTP v1 do FCM.
+4. Ao entrar e vincular o dispositivo, o agente registra o token FCM no
+   `user_metadata` da própria conta do Supabase Auth (chave `fcm_tokens`,
+   indexada pelo `device_id`). Não foi necessário alterar o schema do banco.
+   O logout/desvinculação remove o token.
+5. Quando uma solicitação é criada ou aceita, o painel chama o server function,
+   que valida o chamador, lê o token do dono e envia um push de dados. O app
+   mostra a notificação existente do canal `session` e tenta iniciar o agente;
+   tocar na notificação abre a tela de captura, que religa o serviço e
+   redescobre a sessão. Nenhum `session_token` trafega no push.
+
+> O APK release já publicado foi compilado sem esses valores. Depois de
+> configurar o Firebase, recompile e republique o APK com as variáveis `FCM_*`
+> para que o agente receba as notificações.
 
 ## Scripts
 
