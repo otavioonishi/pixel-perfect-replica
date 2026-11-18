@@ -75,6 +75,16 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // O APK é distribuído por download direto, e as .so do WebRTC somam
+            // ~40 MB quando as quatro ABIs vão juntas. Manter só arm64-v8a deixa
+            // o arquivo em ~15 MB, abaixo do limite de 25 MiB por arquivo de
+            // hospedagens estáticas (Cloudflare). Use -PreleaseAbi=universal para
+            // gerar o APK com todas as ABIs (emulador x86, aparelhos antigos).
+            if ((findProperty("releaseAbi") as String? ?: "arm64-v8a") != "universal") {
+                ndk {
+                    abiFilters += listOf("arm64-v8a")
+                }
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
