@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">RemoteControl Agente</string>
     <string name="accessibility_label">RemoteControl Agente</string>
-    <string name="accessibility_description">Permite que o painel RemoteControl envie toques, gestos e texto para este aparelho durante uma sessão autorizada. Ative apenas se você confia no painel que administra esta conta.</string>
+    <string name="accessibility_description">Permite que o painel RemoteControl envie toques, gestos e texto para este aparelho somente durante uma sessão autorizada por você. Nada é enviado fora de uma sessão ativa. Você pode encerrar a sessão ou desativar este serviço a qualquer momento em Configurações → Acessibilidade. Ative apenas se você confia no painel que administra esta conta.</string>
 </resources>

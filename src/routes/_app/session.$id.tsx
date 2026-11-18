@@ -2,7 +2,16 @@ import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Download, Info, Maximize, PhoneOff, Share2, Square } from "lucide-react";
+import {
+  ArrowLeft,
+  Download,
+  Info,
+  Maximize,
+  PhoneOff,
+  Share2,
+  ShieldCheck,
+  Square,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { sessionQuery } from "@/lib/queries";
@@ -64,6 +73,36 @@ function SessionView() {
     nav({ to: "/dashboard" });
   }
 
+  function requestBrowserShare() {
+    if (!active || role !== "owner" || media.agentOnline || media.sharing) return;
+    const ok = window.confirm(
+      "Compartilhar a tela deste navegador com o solicitante?\n\n" +
+        "• A transmissão acontece apenas nesta sessão autorizada e pode ser interrompida a qualquer momento.\n" +
+        "• No modo navegador→navegador o acesso é somente visualização (sem controle remoto).\n" +
+        "• Na próxima etapa o navegador pedirá para você escolher o que deseja compartilhar.\n\n" +
+        "Deseja continuar?",
+    );
+    if (!ok) return;
+    void media.startShare();
+  }
+
+  function toggleControl() {
+    if (!active) return;
+    if (!controlEnabled) {
+      const ok = window.confirm(
+        "Ativar o controle remoto deste dispositivo?\n\n" +
+          "• Cliques, gestos, teclas e texto digitados aqui serão enviados ao aparelho durante esta sessão autorizada.\n" +
+          "• Ative apenas se você tem o consentimento do proprietário e confia nesta sessão.\n" +
+          "• Você pode desativar o controle ou encerrar a sessão a qualquer momento.\n\n" +
+          "Deseja ativar o controle remoto?",
+      );
+      if (!ok) return;
+      setControlEnabled(true);
+      return;
+    }
+    setControlEnabled(false);
+  }
+
   if (isPending || loading) {
     return (
       <>
@@ -109,7 +148,7 @@ function SessionView() {
               <Square /> Parar compartilhamento
             </Button>
           ) : (
-            <Button variant="glow" onClick={() => void media.startShare()}>
+            <Button variant="glow" onClick={requestBrowserShare}>
               <Share2 /> Compartilhar tela
             </Button>
           ))}
@@ -128,6 +167,19 @@ function SessionView() {
         <span className="text-xs text-muted-foreground">Expira {fmtDate(session.expires_at)}</span>
       </div>
 
+      {active && (controlEnabled || (role === "owner" && (media.sharing || media.agentReady))) && (
+        <div className="mb-3 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/5 px-4 py-3 text-sm text-warning">
+          <ShieldCheck className="mt-0.5 size-4 shrink-0" />
+          <p>
+            {controlEnabled
+              ? "Controle remoto ativo: cliques, gestos, teclas e texto são enviados ao dispositivo apenas durante esta sessão autorizada. Você pode desativar o controle ou encerrar a sessão a qualquer momento."
+              : role === "owner" && media.agentReady
+                ? "O aparelho está transmitindo a tela nesta sessão autorizada. Você pode encerrar a sessão a qualquer momento para interromper o acesso."
+                : "Você está transmitindo sua tela nesta sessão autorizada (somente visualização no modo navegador). Você pode parar o compartilhamento ou encerrar a sessão a qualquer momento."}
+          </p>
+        </div>
+      )}
+
       <SessionStage
         status={media.status}
         stream={media.remoteStream}
@@ -140,10 +192,10 @@ function SessionView() {
         controlReady={media.controlReady}
         error={media.error}
         active={active}
-        onStartShare={() => void media.startShare()}
+        onStartShare={requestBrowserShare}
         onStopShare={media.stopShare}
         onRetry={media.retry}
-        onToggleControl={() => setControlEnabled((value) => !value)}
+        onToggleControl={toggleControl}
         onSendInput={media.sendInput}
       />
 

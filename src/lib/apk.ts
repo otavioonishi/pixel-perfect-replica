@@ -1,4 +1,4 @@
-const DEFAULT_APK_URL = "/downloads/remotecontrol-agent.apk";
+const DEFAULT_APK_URL = "/api/download/remotecontrol-agent.apk";
 
 function readEnv(key: string): string | null {
   const value = import.meta.env[key];
@@ -13,12 +13,15 @@ export type ApkInfo = {
   sha256: string | null;
   minAndroid: string;
   size: string | null;
+  /** Optional label for the published artifact, e.g. "release (assinado)" or "debug". */
+  build: string | null;
 };
 
 /**
  * Metadata for the Android agent APK. Everything is overridable through
  * `VITE_APK_*` variables so the same build can point at a release URL or at a
- * file dropped into `public/downloads/`.
+ * file served by this app. By default the APK is served by an endpoint that
+ * forces the correct headers so Android installs it as an app (not as an archive).
  */
 export function apkInfo(): ApkInfo {
   return {
@@ -27,6 +30,7 @@ export function apkInfo(): ApkInfo {
     sha256: readEnv("VITE_APK_SHA256"),
     minAndroid: readEnv("VITE_APK_MIN_ANDROID") ?? "8.0",
     size: readEnv("VITE_APK_SIZE_MB"),
+    build: readEnv("VITE_APK_BUILD"),
   };
 }
 

@@ -55,19 +55,55 @@ jobs:
       - name: Make wrapper executable
         run: chmod +x gradlew
 
-      - name: Build debug APK
+      - name: Prepare release signing (optional)
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "HAS_RELEASE_SIGNING=true" >> "$GITHUB_ENV"
+            echo "Release signing configurado."
+          else
+            echo "HAS_RELEASE_SIGNING=false" >> "$GITHUB_ENV"
+            if [ "${{ github.event_name == 'workflow_dispatch' && inputs.publish }}" = "true" ]; then
+              echo "::warning::Publicando APK sem assinatura de release (debug). Configure os segredos RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS e RELEASE_KEY_PASSWORD para gerar um APK de release assinado."
+            else
+              echo "Release signing não configurado; será gerado APK de debug."
+            fi
+          fi
+
+      - name: Build APK
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || vars.SUPABASE_PUBLISHABLE_KEY }}
           TURN_URL: ${{ secrets.TURN_URL || vars.TURN_URL }}
           TURN_USERNAME: ${{ secrets.TURN_USERNAME || vars.TURN_USERNAME }}
           TURN_CREDENTIAL: ${{ secrets.TURN_CREDENTIAL || vars.TURN_CREDENTIAL }}
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ "$HAS_RELEASE_SIGNING" = "true" ]; then
+            ./gradlew :app:assembleRelease --no-daemon --stacktrace
+          else
+            ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          fi
 
       - name: Collect artifact
         run: |
           mkdir -p ../dist-apk
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/remotecontrol-agent.apk
+          if [ "$HAS_RELEASE_SIGNING" = "true" ] && [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk ../dist-apk/remotecontrol-agent.apk
+          elif [ -f app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            echo "::warning::APK de release sem assinatura foi gerado; considere configurar os segredos de assinatura."
+            cp app/build/outputs/apk/release/app-release-unsigned.apk ../dist-apk/remotecontrol-agent.apk
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk ../dist-apk/remotecontrol-agent.apk
+          fi
           (cd ../dist-apk && sha256sum remotecontrol-agent.apk > remotecontrol-agent.sha256)
           cat ../dist-apk/remotecontrol-agent.sha256
 

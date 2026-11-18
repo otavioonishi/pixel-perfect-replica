@@ -87,10 +87,21 @@ export function SessionStage({
         <ControlOverlay videoRef={videoRef} ready={controlReady} onSend={onSendInput} />
       )}
 
+      {stream && controlEnabled && (
+        <div className="pointer-events-none absolute left-3 right-3 top-12 rounded-md border border-success/40 bg-success/15 px-3 py-1.5 text-center text-xs text-success backdrop-blur">
+          Controle remoto ativo nesta sessão autorizada — suas ações são enviadas ao dispositivo.
+        </div>
+      )}
+
       {stream && canControl && (
         <button
           type="button"
           onClick={onToggleControl}
+          title={
+            controlEnabled
+              ? "Desativar o envio de cliques, gestos e texto"
+              : "Ativar controle remoto (requer confirmação)"
+          }
           className={`absolute left-3 top-3 flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs backdrop-blur ${
             controlEnabled
               ? "border-success/40 bg-success/20 text-success"

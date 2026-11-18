@@ -177,6 +177,16 @@ class MainActivity : Activity() {
         val code = prefs.deviceCode ?: "—"
         content.addView(caption("$name · código $code"))
 
+        if (AgentService.running && !AgentService.captureActive && !prefs.activeSessionId.isNullOrEmpty()) {
+            content.addView(
+                caption(
+                    "Há uma sessão autorizada neste aparelho. Toque na notificação ou em " +
+                        "\"Autorizar captura de tela agora\" para iniciar a transmissão. " +
+                        "Nada é transmitido sem sua confirmação.",
+                ),
+            )
+        }
+
         if (AgentService.running) {
             content.addView(
                 button("Parar agente") {
@@ -226,7 +236,9 @@ class MainActivity : Activity() {
 
     private fun agentStatus(): String = when {
         !AgentService.running -> "Agente parado"
-        AgentService.captureActive -> "Transmitindo a tela"
+        AgentService.captureActive -> "Transmitindo a tela (sessão autorizada)"
+        !prefs.activeSessionId.isNullOrEmpty() ->
+            "Sessão autorizada — aguardando sua autorização de captura"
         else -> "Agente ativo — aguardando sessão"
     }
 

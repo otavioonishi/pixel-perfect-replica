@@ -397,7 +397,9 @@ class AgentService :
             Notifications.session(
                 this,
                 "Sessão autorizada em $name",
-                "$who abriu uma sessão e pode ver esta tela. Toque para autorizar a transmissão.",
+                "$who abriu uma sessão autorizada. Toque para autorizar a transmissão de tela deste aparelho; " +
+                    "nada é transmitido até você confirmar. Durante a sessão autorizada, o controle remoto " +
+                    "pode ser usado conforme as permissões concedidas. Você pode recusar ou encerrar a qualquer momento.",
             ),
         )
         promptCapture()
@@ -405,21 +407,9 @@ class AgentService :
 
     private fun promptCapture() {
         if (capturing || stopping) return
-        // Background activity starts are restricted since Android 10, so only
-        // open the consent screen when the app is already visible. Otherwise the
-        // high priority notification is the entry point.
-        if (!foregroundActivity) return
-        main.post {
-            if (capturing || stopping || !foregroundActivity) return@post
-            try {
-                startActivity(
-                    Intent(this, CaptureActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                )
-            } catch (error: Exception) {
-                Log.w(TAG, "could not open capture prompt", error)
-            }
-        }
+        // Não abre a tela de consentimento automaticamente: a notificação de alta
+        // prioridade é o ponto de entrada explícito para o usuário autorizar a
+        // captura de tela quando desejar (o diálogo do sistema confirma o acesso).
     }
 
     // ---------------------------------------------------------------- capture
@@ -635,9 +625,9 @@ class AgentService :
     }
 
     private fun statusLine(): String = when {
-        capturing && viewerPresent -> "Transmitindo a tela"
+        capturing && viewerPresent -> "Transmitindo a tela (sessão autorizada)"
         capturing -> "Capturando — aguardando o painel"
-        sessionChannel != null -> "Sessão ativa — aguardando autorização de captura"
+        sessionChannel != null -> "Sessão autorizada — aguardando sua autorização de captura"
         else -> "Aguardando sessão"
     }
 

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -16,6 +18,27 @@ val turnCredential =
 fun quoted(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
+// Release signing is configured via Gradle properties or environment variables so
+// secrets/keystore stay out of the repository. Provide:
+//   RELEASE_STORE_FILE, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_KEY_PASSWORD
+// (or the same names as -P Gradle properties). If not provided, release builds remain
+// unsigned (useful for local checks) — do not publish/distribute unsigned release APKs.
+val releaseStoreFile =
+    (findProperty("RELEASE_STORE_FILE") as String? ?: System.getenv("RELEASE_STORE_FILE") ?: "").trim()
+val releaseStorePassword =
+    (findProperty("RELEASE_STORE_PASSWORD") as String? ?: System.getenv("RELEASE_STORE_PASSWORD") ?: "").trim()
+val releaseKeyAlias =
+    (findProperty("RELEASE_KEY_ALIAS") as String? ?: System.getenv("RELEASE_KEY_ALIAS") ?: "").trim()
+val releaseKeyPassword =
+    (findProperty("RELEASE_KEY_PASSWORD") as String? ?: System.getenv("RELEASE_KEY_PASSWORD") ?: "").trim()
+
+val hasReleaseSigning =
+    releaseStoreFile.isNotBlank() &&
+        releaseStorePassword.isNotBlank() &&
+        releaseKeyAlias.isNotBlank() &&
+        releaseKeyPassword.isNotBlank() &&
+        file(releaseStoreFile).exists()
+
 android {
     namespace = "dev.remotecontrol.agent"
     compileSdk = 35
@@ -23,7 +46,7 @@ android {
     defaultConfig {
         applicationId = "dev.remotecontrol.agent"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
 
@@ -32,6 +55,17 @@ android {
         buildConfigField("String", "TURN_URL", quoted(turnUrl))
         buildConfigField("String", "TURN_USERNAME", quoted(turnUsername))
         buildConfigField("String", "TURN_CREDENTIAL", quoted(turnCredential))
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
 
     buildFeatures {
@@ -45,6 +79,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
