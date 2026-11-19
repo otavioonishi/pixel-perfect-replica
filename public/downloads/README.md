@@ -93,6 +93,40 @@ o arquivo servido e use `VITE_APK_BUILD` para sinalizar claramente o tipo do art
 - Não coloque valores de segredos no repositório; use GitHub Secrets/variables ou variáveis de
   ambiente locais.
 
+## Publicar no Google Play (teste interno) — caminho recomendado
+
+Apps com perfil de controle remoto (Acessibilidade + captura de tela) podem ser **bloqueados de forma
+definitiva** pelo Play Protect/Chrome quando instalados por sideload — sem botão “Instalar mesmo
+assim”. Nesses casos, a única forma confiável de instalar com o Play Protect ativo é distribuir pela
+própria Google Play, que assina/reconfia no app. Para testar sem publicar para o público:
+
+1. **AAB assinado:** o Play Console exige Android App Bundle para apps novos. Gere com:
+   ```sh
+   cd android
+   ./gradlew :app:bundleRelease \
+     -PsupabaseUrl="..." -PsupabaseKey="..." \
+     -PRELEASE_STORE_FILE="..." -PRELEASE_STORE_PASSWORD="..." \
+     -PRELEASE_KEY_ALIAS="remotecontrol" -PRELEASE_KEY_PASSWORD="..."
+   ```
+   O arquivo sai em `android/app/build/outputs/bundle/release/app-release.aab` (~7,6 MB) e já está
+   assinado com a chave de upload. O `targetSdk` precisa ser **36** (Android 16), exigência do Play
+   para novos apps desde 31/08/2026.
+2. **Play Console → Criar app** com o pacote `dev.remotecontrol.agent`.
+3. **Teste interno → Novo release:** envie o `.aab`, preencha os dados do release (nome `1.0.0`,
+   nota de versão) e publique.
+4. **Testers internos:** adicione o e-mail Google cadastrado no Redmi Note 14 e aceite o convite
+   (link em “Testadores internos” → copiar link).
+5. **Instalar no aparelho:** abra o link do teste no Chrome do celular, instale pela Play Store e
+   o Play Protect não bloqueia (a origem é a própria Google Play).
+6. **Declarações obrigatórias:** em *Permissões do app* declare `BIND_ACCESSIBILITY_SERVICE`
+   (finalidade: controle remoto somente em sessão autorizada) e `FOREGROUND_SERVICE_MEDIA_PROJECTION`
+   (captura de tela consentida via MediaProjection). Em *Segurança de dados*, informe que os dados
+   da sessão são transmitidos ao painel e que o token FCM é armazenado no metadata do usuário.
+
+> A chave usada no AAB é a **chave de upload**. Ao ativar o *Play App Signing* (obrigatório para apps
+> novos), a Google gera uma chave de assinatura própria; continue usando a mesma chave de upload nas
+> próximas versões. Guarde `CREDENCIAIS.txt` da keystore em local seguro.
+
 ## Instalar o APK no aparelho (sem Google Play)
 
 1. **Use release assinado** do seu próprio build (não debug). Substitua `public/downloads/remotecontrol-agent.apk` e atualize `remotecontrol-agent.apk.sha256` e os metadados (`VITE_APK_*`, incl. `VITE_APK_BUILD`).

@@ -48,12 +48,12 @@ val hasReleaseSigning =
 
 android {
     namespace = "dev.remotecontrol.agent"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dev.remotecontrol.agent"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
 
