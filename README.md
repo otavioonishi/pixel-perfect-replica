@@ -62,6 +62,11 @@ cp .env.example .env   # preencha com as chaves do seu projeto Supabase
 npm run dev
 ```
 
+> O Vite injeta no browser apenas as variáveis `VITE_*`. Para os server
+> functions (Supabase Auth, `SUPABASE_SERVICE_ROLE_KEY` e credenciais FCM), as
+> variáveis sem `VITE_` precisam existir no ambiente do processo. No Lovable elas
+> já são injetadas; localmente, exporte-as no shell antes de `npm run dev`.
+
 O app sobe em `http://localhost:8080` (porta definida pelo preset do Lovable; o
 Vite imprime a URL exata no terminal). `getDisplayMedia` funciona em
 `localhost`; em qualquer outro host é preciso HTTPS.
@@ -89,7 +94,7 @@ diferentes sem TURN configurado.
 | `VITE_SUPABASE_URL`             | sim         | URL exposta ao browser.                                     |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | sim         | Chave pública exposta ao browser.                           |
 | `SUPABASE_PROJECT_ID`           | não         | ID do projeto, usado por ferramentas.                       |
-| `SUPABASE_SERVICE_ROLE_KEY`     | não         | Apenas server-side; nunca importe em código de cliente.     |
+| `SUPABASE_SERVICE_ROLE_KEY`     | sim (push)  | Apenas server-side; necessária para o envio de push.        |
 | `VITE_TURN_URL`                 | não         | Relay TURN para WebRTC (ex.: `turn:host:3478`).             |
 | `VITE_TURN_USERNAME`            | não         | Usuário do TURN.                                            |
 | `VITE_TURN_CREDENTIAL`          | não         | Credencial do TURN.                                         |

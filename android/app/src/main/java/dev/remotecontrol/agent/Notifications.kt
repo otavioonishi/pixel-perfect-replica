@@ -19,6 +19,7 @@ object Notifications {
     const val CHANNEL_SESSION = "session"
     const val ID_AGENT = 41
     const val ID_SESSION = 42
+    const val ID_REQUEST = 43
 
     fun ensureChannels(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -83,6 +84,24 @@ object Notifications {
                     stop,
                 ).build(),
             )
+            .build()
+    }
+
+    fun request(context: Context, title: String, text: String): Notification {
+        val open = PendingIntent.getActivity(
+            context,
+            3,
+            Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            pendingFlags(),
+        )
+        return builder(context, CHANNEL_SESSION)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(open)
             .build()
     }
 

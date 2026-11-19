@@ -124,31 +124,33 @@ class SupabaseApi(private val prefs: Prefs) {
     }
 
     /**
-     * Stores one FCM token per linked device in the user's own metadata. The
-     * whole object is read first because PUT /auth/v1/user replaces metadata.
+     * Stores one FCM token per linked device in the user's own metadata.
+     * PUT /auth/v1/user shallow-merges `data`, so sending only `fcm_tokens`
+     * preserves the user's other metadata.
      */
     fun savePushToken(token: String) {
         val deviceId = prefs.deviceId ?: return
-        val metadata = userMetadata()
-        val tokens = metadata.optJSONObject(PUSH_METADATA_KEY) ?: JSONObject()
+        val tokens = userMetadata().optJSONObject(PUSH_METADATA_KEY) ?: JSONObject()
         tokens.put(deviceId, token)
-        metadata.put(PUSH_METADATA_KEY, tokens)
-        call("PUT", "/auth/v1/user", JSONObject().put("data", metadata))
+        updatePushMetadata(tokens)
     }
 
     fun removePushToken(deviceId: String, accessToken: String? = null) {
-        val metadata = userMetadata(accessToken)
-        val tokens = metadata.optJSONObject(PUSH_METADATA_KEY) ?: return
+        val tokens = userMetadata(accessToken).optJSONObject(PUSH_METADATA_KEY) ?: return
         tokens.remove(deviceId)
-        if (tokens.length() == 0) {
-            metadata.remove(PUSH_METADATA_KEY)
-        } else {
-            metadata.put(PUSH_METADATA_KEY, tokens)
-        }
+        // Auth only deletes a metadata key when its value is JSON null; simply
+        // omitting the key leaves the old token registered.
+        updatePushMetadata(
+            if (tokens.length() == 0) JSONObject.NULL else tokens,
+            accessToken,
+        )
+    }
+
+    private fun updatePushMetadata(value: Any?, accessToken: String? = null) {
         call(
             "PUT",
             "/auth/v1/user",
-            JSONObject().put("data", metadata),
+            JSONObject().put("data", JSONObject().put(PUSH_METADATA_KEY, value)),
             tokenOverride = accessToken,
         )
     }

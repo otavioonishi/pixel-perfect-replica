@@ -54,8 +54,6 @@ function Requests() {
         data: {
           kind: "session",
           deviceId: data.device_id,
-          deviceName: data.device_name,
-          requesterEmail: data.requester_email,
           sessionId: data.session_id,
         },
       }).catch(() => {

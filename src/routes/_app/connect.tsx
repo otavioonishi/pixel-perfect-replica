@@ -57,8 +57,7 @@ function Connect() {
         data: {
           kind: "request",
           deviceId: data.device_id,
-          deviceName: data.device_name,
-          requesterEmail: data.requester_email,
+          requestId: data.id,
         },
       }).catch(() => {
         // Push is optional; the owner still sees the request in the panel.

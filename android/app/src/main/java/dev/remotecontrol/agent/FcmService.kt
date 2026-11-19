@@ -26,11 +26,20 @@ class FcmService : FirebaseMessagingService() {
                 ?: "Há uma novidade em uma sessão autorizada neste aparelho."
 
         Notifications.ensureChannels(this)
-        Notifications.show(
-            this,
-            Notifications.ID_SESSION,
-            Notifications.session(this, title, body),
-        )
+        if (kind == "request") {
+            // A new request must open the app, not the capture-consent screen.
+            Notifications.show(
+                this,
+                Notifications.ID_REQUEST,
+                Notifications.request(this, title, body),
+            )
+        } else {
+            Notifications.show(
+                this,
+                Notifications.ID_SESSION,
+                Notifications.session(this, title, body),
+            )
+        }
 
         val prefs = Prefs(this)
         if (prefs.accessToken.isNullOrEmpty() || prefs.deviceId.isNullOrEmpty()) {
