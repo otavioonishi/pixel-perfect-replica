@@ -41,3 +41,6 @@ dist-ssr
 *.keystore
 android/local.properties
 
+
+.env
+opencode.json
